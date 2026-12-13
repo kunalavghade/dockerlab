@@ -8,6 +8,25 @@ import { renderPlayground } from './playground.js';
 import { renderCommandIndex, renderCommandPage } from './commands.js';
 import { REFERENCE, refById, entryFor } from './reference.js';
 import { lessonCommands, homeLesson, linkCommands } from './sync.js';
+import { createLayerLab } from './viz/layerstack.js';
+
+// 3D layer labs, shown right after the lesson's first animation.
+const LAYER_LABS = {
+  dockerfile: {
+    title: 'Your Dockerfile as a stack of layers',
+    dockerfile: 'FROM node:22-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci --omit=dev\nCOPY . .\nEXPOSE 3000\nCMD ["node", "server.js"]',
+  },
+  'layer-caching': {
+    title: 'Break the cache — then fix the order',
+    intro: 'This Dockerfile copies your code <b>before</b> installing dependencies. Press <b>docker build</b>, then <b>Change app code</b>, then build again: <code>npm ci</code> reruns every time. Now edit the file so <code>COPY package.json …</code> and <code>RUN npm ci</code> come before <code>COPY . .</code> and repeat — only the last layers rebuild.',
+    dockerfile: 'FROM node:22-alpine\nWORKDIR /app\nCOPY . .\nRUN npm ci --omit=dev\nCMD ["node", "server.js"]',
+  },
+  'images-containers': {
+    title: 'One image, a writable layer per container',
+    intro: 'Build the image, then press <b>docker run / write a file</b> a few times. The container\'s changes go into a thin writable layer on top; the image layers below never change.',
+    dockerfile: 'FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/\nEXPOSE 80',
+  },
+};
 
 const view = document.getElementById('view');
 const sidebar = document.getElementById('sidebar');
@@ -127,6 +146,14 @@ const lessonCommandBox = (lessonId) => {
     h('p', {}, 'Dark blue = taught here. Each one opens a full page with every option and a live lab. Commands in the text below are links too.'));
 };
 
+const lessonBlocks = (l) => {
+  const nodes = l.blocks.map(([type, data]) => (BLOCKS[type] ? BLOCKS[type](data) : null));
+  if (!LAYER_LABS[l.id]) return nodes;
+  const at = l.blocks.findIndex(([type]) => type === 'anim');
+  nodes.splice(at >= 0 ? at + 1 : nodes.length, 0, createLayerLab(LAYER_LABS[l.id]));
+  return nodes;
+};
+
 const renderLesson = (id) => {
   const idx = LESSONS.findIndex((l) => l.id === id);
   if (idx < 0) return renderNotFound();
@@ -147,7 +174,7 @@ const renderLesson = (id) => {
       h('div', { class: 'learn-grid' },
         h('div', { class: 'learn-box' }, h('h4', {}, 'You will learn'), h('ul', {}, l.learn.map((t) => h('li', {}, t)))),
         lessonCommandBox(l.id))),
-    l.blocks.map(([type, data]) => (BLOCKS[type] ? BLOCKS[type](data) : null)),
+    lessonBlocks(l),
     quizBlock(l.quiz, () => { if (!done.has(l.id)) { markDone(l.id); syncComplete(); } }),
     h('div', { class: 'complete-row' }, h('span', {}, 'Answer every quiz question correctly to complete the lesson automatically — or mark it yourself.'), completeBtn),
     h('nav', { class: 'lesson-foot' },
