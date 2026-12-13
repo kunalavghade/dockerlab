@@ -1,0 +1,55 @@
+/* ---------- 3D layer lab ---------- */
+.layer-lab { margin: 24px 0; border: var(--bw) solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); overflow: hidden; }
+.layer-lab-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: var(--bw) solid var(--line); background: #fff; font: 600 15px var(--font-head); flex-wrap: wrap; }
+.ls-total { font: 600 12px var(--mono); color: var(--muted); }
+.layer-lab-head .scene-tag { margin-left: auto; }
+.layer-lab-intro { margin: 0; padding: 10px 16px; font-size: 14.5px; border-bottom: var(--bw) solid var(--line); background: #fff; }
+.layer-lab-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 12px; padding: 12px; align-items: start; }
+.ls-left, .ls-right { display: grid; gap: 10px; min-width: 0; }
+.ls-editor { border: var(--bw) solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.ls-tab { padding: 6px 10px; border-bottom: var(--bw) solid var(--line); background: var(--paper); font: 600 12.5px var(--mono); }
+.ls-code { position: relative; height: 230px; }
+.ls-paint, .ls-text { position: absolute; inset: 0; margin: 0; padding: 10px 12px; font: 13.5px/1.6 var(--mono); white-space: pre; overflow: auto; border: 0; }
+.ls-paint { pointer-events: none; color: var(--ink); background: #fff; }
+.ls-text { color: transparent; background: transparent; caret-color: var(--blue); resize: none; outline: none; }
+.ls-text::selection { background: rgba(29,92,255,0.22); }
+.ls-k { color: var(--blue); font-weight: 700; } .ls-c { color: var(--muted); }
+.ls-help { padding: 9px 11px; border: 1.2px solid var(--line); border-radius: 10px; background: var(--ok-bg); font-size: 14px; min-height: 60px; }
+.ls-pill { display: inline-block; font: 700 11px var(--mono); padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); background: #fff; margin-left: 4px; }
+.ls-pill.meta { background: var(--paper-2); }
+.ls-stage { height: 330px; border: var(--bw) solid var(--line); border-radius: 12px; background:
+  radial-gradient(circle at 50% 70%, rgba(29,92,255,0.08), transparent 60%),
+  linear-gradient(var(--blue-50) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, var(--blue-50) 1px, transparent 1px) 0 0 / 22px 22px, #fff; }
+.ls-svg { width: 100%; height: 100%; display: block; }
+.ls-slab polygon { stroke: #0a0f1e; stroke-width: 1.2; stroke-linejoin: round; transition: fill 0.4s, opacity 0.4s; }
+.ls-slab .f-top { fill: color-mix(in srgb, var(--c) 35%, #fff); } .ls-slab .f-left { fill: color-mix(in srgb, var(--c) 75%, #fff); } .ls-slab .f-right { fill: var(--c); }
+.ls-slab.cached .f-top { fill: #bbf7d0; } .ls-slab.cached .f-left { fill: #4ade80; } .ls-slab.cached .f-right { fill: #16a34a; }
+.ls-slab.rebuilt .f-top { fill: #fed7aa; } .ls-slab.rebuilt .f-left { fill: #fb923c; } .ls-slab.rebuilt .f-right { fill: #ea580c; }
+.ls-slab.building { animation: lsBuild 0.7s ease-in-out infinite; }
+.ls-slab.pending polygon { fill: #fff !important; stroke-dasharray: 4 3; }
+.ls-slab.hl { filter: drop-shadow(0 0 8px rgba(29,92,255,0.95)); }
+.ls-slab.writable polygon { fill: rgba(29,92,255,0.12) !important; stroke: #1d5cff; stroke-dasharray: 5 3; }
+@keyframes lsBuild { 50% { filter: drop-shadow(0 0 10px rgba(245,158,11,0.9)) brightness(1.1); } }
+.ls-label { font: 700 12px var(--mono); fill: var(--ink); cursor: pointer; }
+.ls-size { font: 600 10.5px var(--mono); fill: var(--muted); }
+.ls-meta { font: 600 11px var(--mono); fill: var(--muted); }
+.ls-log { height: 132px; overflow: auto; padding: 8px 10px; border-radius: 10px; background: var(--ink); color: #e9eeff; font: 12px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ls-log .p { color: var(--blue-300); } .ls-log .ok { color: #7ee2b0; } .ls-log .dim { color: #7c88b1; }
+.layer-lab-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: var(--bw) solid var(--line); background: #fff; }
+@media (max-width: 1000px) { .layer-lab-grid { grid-template-columns: minmax(0, 1fr); } }
+.ls-leader { fill: none; stroke: #0a0f1e; stroke-width: 1.1; opacity: 0.55; }
+.ls-leader.cached { stroke: #16a34a; opacity: 0.9; } .ls-leader.rebuilt { stroke: #ea580c; opacity: 0.9; } .ls-leader.writable { stroke: #1d5cff; stroke-dasharray: 3 2; }
+.ls-anchor { fill: #fff; stroke: #0a0f1e; stroke-width: 1.2; }
+.ls-size.cached { fill: #15803d; font-weight: 700; } .ls-size.rebuilt { fill: #c2410c; font-weight: 700; }
+
+/* ---------- Command callouts (labels with leader lines under each token) ---------- */
+.cmd-visual { background: var(--ink); padding-bottom: 6px; }
+.cmd-visual .cmd-line { border-bottom: 0; }
+.cmd-callouts { position: relative; margin: 0 16px 0 calc(16px + 1.6em); }
+.callout-lab { position: absolute; white-space: nowrap; font: 600 11.5px var(--font); color: #e9eeff; background: #1b2442; border: 1.2px solid #3b4a78; border-radius: 6px; padding: 3px 8px; cursor: default; transition: background 0.15s, border-color 0.15s; }
+.callout-lab i { position: absolute; bottom: 100%; width: 0; border-left: 1.4px dashed #5b6ea8; transform: translateX(-0.7px); pointer-events: none; }
+.callout-lab.k-cli { border-color: #9bb8f5; } .callout-lab.k-sub { border-color: #7ee2b0; } .callout-lab.k-flag { border-color: #ffd479; } .callout-lab.k-val { border-color: #f0abfc; }
+.callout-lab.on, .callout-lab:hover { background: var(--blue); border-color: #fff; color: #fff; }
+.callout-lab.on i { border-left-color: #fff; }
+@media (max-width: 560px) { .cmd-callouts { display: none; } }
+
